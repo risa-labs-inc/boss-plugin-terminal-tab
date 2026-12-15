@@ -10,6 +10,17 @@ on:
     branches: [main]
 
 jobs:
+  autobump-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify auto-bump release dispatch
+        run: python3 .github/scripts/test-autobump-release.py
+
   test:
     name: ${{ matrix.os == 'ubuntu-latest' && 'test' || 'windows-script-tests' }}
     strategy:
