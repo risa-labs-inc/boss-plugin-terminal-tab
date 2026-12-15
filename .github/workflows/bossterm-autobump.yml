@@ -205,9 +205,11 @@ jobs:
             exit 0
           fi
 
-          gh pr merge "$BR" --squash --delete-branch
+          # Explicit --repo keeps --delete-branch remote-only. This checkout is pinned
+          # to a SHA and may have no origin/main ref for gh's local branch cleanup.
+          gh pr merge "$BR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
 
           # The merge above was pushed by GITHUB_TOKEN, which does NOT trigger
           # build.yml's `push: main`. workflow_dispatch is exempt from the guard,
           # so dispatch the release explicitly (build.yml has workflow_dispatch).
-          gh workflow run build.yml --ref main
+          gh workflow run build.yml --repo "$GITHUB_REPOSITORY" --ref main
